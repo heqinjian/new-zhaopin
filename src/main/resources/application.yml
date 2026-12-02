@@ -1,0 +1,42 @@
+server:
+  address: ${CAMPUS_JOB_BIND:127.0.0.1}
+  port: ${CAMPUS_JOB_PORT:8080}
+spring:
+  datasource:
+    url: "${CAMPUS_JOB_DB_URL:jdbc:mysql://127.0.0.1:3306/campus_job?characterEncoding=UTF-8&connectionTimeZone=Asia/Shanghai}"
+    username: ${CAMPUS_JOB_DB_USER:root}
+    password: ${CAMPUS_JOB_DB_PASSWORD:}
+    hikari:
+      connection-init-sql: "SET time_zone = '+08:00'"
+  data:
+    redis:
+      host: ${CAMPUS_JOB_REDIS_HOST:127.0.0.1}
+      port: ${CAMPUS_JOB_REDIS_PORT:6379}
+      password: ${CAMPUS_JOB_REDIS_PASSWORD:}
+      connect-timeout: 1s
+      timeout: 1s
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  mvc:
+    problemdetails:
+      enabled: false
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-numbers-for-enums: true
+mybatis-plus:
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+campus:
+  jwt-secret: ${CAMPUS_JOB_JWT_SECRET:}
+  upload-dir: ${CAMPUS_JOB_UPLOAD_DIR:uploads}
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8

@@ -1,0 +1,225 @@
+openapi: '3.0.3'
+info: {"title":"校园职聘 API","version":"1.0.0"}
+servers: [{"url":"http://localhost:8080"}]
+paths:
+  /api/auth/register:
+    post:
+      summary: "注册"
+      description: "A01，公开"
+      security: []
+      responses:
+        '201': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["username","role"],"properties":{"username":{"type":"string","minLength":4,"maxLength":30,"pattern":"^[A-Za-z0-9_]+$"},"role":{"type":"string","enum":["SEEKER","EMPLOYER"]}}}}},"example":{"code":0,"message":"成功","data":{"username":"seeker01","role":"SEEKER"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '409': {"description":"记录冲突或当前状态不允许操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":409,"message":"记录冲突或当前状态不允许操作","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"type":"object","required":["username","role","password"],"properties":{"username":{"type":"string","minLength":4,"maxLength":30,"pattern":"^[A-Za-z0-9_]+$"},"role":{"type":"string","enum":["SEEKER","EMPLOYER"]},"password":{"type":"string","minLength":8,"maxLength":72}}},"example":{"username":"seeker01","role":"SEEKER","password":"CampusDemo!2026"}}}}
+  /api/auth/login:
+    post:
+      summary: "登录"
+      description: "A01，公开"
+      security: []
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["token","user"],"properties":{"token":{"type":"string"},"user":{"type":"object","required":["username","role"],"properties":{"username":{"type":"string","minLength":4,"maxLength":30,"pattern":"^[A-Za-z0-9_]+$"},"role":{"type":"string","enum":["SEEKER","EMPLOYER"]}}}}}}},"example":{"code":0,"message":"成功","data":{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.31DbijnPCjmq60zznx_NHb9X6XAVOTgl7yoSkRluUWs","user":{"username":"employer01","role":"EMPLOYER"}}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"type":"object","required":["username","password"],"properties":{"username":{"type":"string","minLength":4,"maxLength":30,"pattern":"^[A-Za-z0-9_]+$"},"password":{"type":"string","minLength":8,"maxLength":72}}},"example":{"username":"employer01","password":"EmployerDemo!2026"}}}}
+  /api/jobs:
+    get:
+      summary: "搜索和分页查看开放职位"
+      description: "G01，公开"
+      security: []
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["items","total","page","size"],"properties":{"items":{"type":"array","items":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}},"total":{"type":"integer"},"page":{"type":"integer"},"size":{"type":"integer"}}}}},"example":{"code":0,"message":"成功","data":{"items":[{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}],"total":1,"page":1,"size":9}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"keyword","in":"query","schema":{"type":"string","maxLength":100},"example":"Java"},{"name":"city","in":"query","schema":{"type":"string","maxLength":40},"example":"杭州"},{"name":"type","in":"query","schema":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"example":"INTERNSHIP"},{"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":100000,"default":1},"example":1},{"name":"size","in":"query","schema":{"type":"integer","minimum":1,"maximum":50,"default":9},"example":9}]
+  /api/jobs/{id}:
+    get:
+      summary: "查看开放职位详情"
+      description: "G02，公开"
+      security: []
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}},"example":{"code":0,"message":"成功","data":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '404': {"description":"资源不存在","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":404,"message":"资源不存在","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+  /api/employer/jobs:
+    get:
+      summary: "查看本人发布的职位"
+      description: "E01，招聘者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"array","items":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}}},"example":{"code":0,"message":"成功","data":[{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}]}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+    post:
+      summary: "发布职位"
+      description: "E01，招聘者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '201': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}},"example":{"code":0,"message":"成功","data":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"type":"object","required":["title","company","city","type","salaryMin","salaryMax","description"],"properties":{"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000}}},"example":{"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。"}}}}
+  /api/employer/jobs/{id}:
+    put:
+      summary: "修改本人开放职位"
+      description: "E02，招聘者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}},"example":{"code":0,"message":"成功","data":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"上海","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '404': {"description":"资源不存在","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":404,"message":"资源不存在","data":null}}}}
+        '409': {"description":"记录冲突或当前状态不允许操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":409,"message":"记录冲突或当前状态不允许操作","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"type":"object","required":["title","company","city","type","salaryMin","salaryMax","description"],"properties":{"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000}}},"example":{"title":"Java 实习生","company":"青禾科技","city":"上海","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。"}}}}
+  /api/employer/jobs/{id}/close:
+    patch:
+      summary: "下架本人职位，重复下架返回同一状态"
+      description: "E02，招聘者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}},"example":{"code":0,"message":"成功","data":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"CLOSED","createdAt":"2026-12-02T10:00:00"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '404': {"description":"资源不存在","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":404,"message":"资源不存在","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+  /api/seeker/resume:
+    get:
+      summary: "读取个人简历，无记录时 data 为 null"
+      description: "S01、T01，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["fullName","email","school","major","education"],"properties":{"fullName":{"type":"string","minLength":1,"maxLength":50},"email":{"type":"string","minLength":1,"maxLength":100,"format":"email"},"school":{"type":"string","minLength":1,"maxLength":100},"major":{"type":"string","minLength":1,"maxLength":100},"education":{"type":"string","minLength":1,"maxLength":30},"summary":{"type":"string","minLength":0,"maxLength":3000},"avatarUrl":{"type":"string","minLength":0,"maxLength":100,"nullable":true}},"nullable":true}}},"example":{"code":0,"message":"成功","data":{"fullName":"林晓","email":"linxiao@example.com","school":"杭州电子科技大学","major":"软件工程","education":"本科","summary":"熟悉 Java 与 MySQL。","avatarUrl":"/uploads/2ca4b5f0-38bd-44d7-b60b-fc3c9b468095.png"}}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+    put:
+      summary: "保存个人简历"
+      description: "S01，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["fullName","email","school","major","education"],"properties":{"fullName":{"type":"string","minLength":1,"maxLength":50},"email":{"type":"string","minLength":1,"maxLength":100,"format":"email"},"school":{"type":"string","minLength":1,"maxLength":100},"major":{"type":"string","minLength":1,"maxLength":100},"education":{"type":"string","minLength":1,"maxLength":30},"summary":{"type":"string","minLength":0,"maxLength":3000},"avatarUrl":{"type":"string","minLength":0,"maxLength":100,"nullable":true}}}}},"example":{"code":0,"message":"成功","data":{"fullName":"林晓","email":"linxiao@example.com","school":"杭州电子科技大学","major":"软件工程","education":"本科","summary":"熟悉 Java 与 MySQL。","avatarUrl":"/uploads/2ca4b5f0-38bd-44d7-b60b-fc3c9b468095.png"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      requestBody: {"required":true,"content":{"application/json":{"schema":{"type":"object","required":["fullName","email","school","major","education"],"properties":{"fullName":{"type":"string","minLength":1,"maxLength":50},"email":{"type":"string","minLength":1,"maxLength":100,"format":"email"},"school":{"type":"string","minLength":1,"maxLength":100},"major":{"type":"string","minLength":1,"maxLength":100},"education":{"type":"string","minLength":1,"maxLength":30},"summary":{"type":"string","minLength":0,"maxLength":3000},"avatarUrl":{"type":"string","minLength":0,"maxLength":100,"nullable":true}}},"example":{"fullName":"林晓","email":"linxiao@example.com","school":"杭州电子科技大学","major":"软件工程","education":"本科","summary":"熟悉 Java 与 MySQL。","avatarUrl":"/uploads/2ca4b5f0-38bd-44d7-b60b-fc3c9b468095.png"}}}}
+  /api/seeker/avatar:
+    post:
+      summary: "上传头像"
+      description: "S01，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '201': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["avatarUrl"],"properties":{"avatarUrl":{"type":"string","minLength":0,"maxLength":100,"nullable":true}}}}},"example":{"code":0,"message":"成功","data":{"avatarUrl":"/uploads/2ca4b5f0-38bd-44d7-b60b-fc3c9b468095.png"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '413': {"description":"上传文件超过大小限制","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":413,"message":"上传文件超过大小限制","data":null}}}}
+        '415': {"description":"不支持的请求或图片格式","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":415,"message":"不支持的请求或图片格式","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      requestBody: {"required":true,"content":{"multipart/form-data":{"schema":{"type":"object","required":["file"],"properties":{"file":{"type":"string","format":"binary"}}},"example":{"file":"avatar.png"}}}}
+  /api/seeker/favorites:
+    get:
+      summary: "查看个人收藏"
+      description: "S02，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"array","items":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}}}}},"example":{"code":0,"message":"成功","data":[{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"}]}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+  /api/seeker/favorites/{id}:
+    put:
+      summary: "收藏开放职位，重复收藏成功"
+      description: "S02，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":0,"message":"成功","data":null}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '404': {"description":"资源不存在","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":404,"message":"资源不存在","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+    delete:
+      summary: "取消收藏"
+      description: "S02，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":0,"message":"成功","data":null}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+  /api/seeker/applications:
+    get:
+      summary: "查看个人投递"
+      description: "S03，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '200': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"array","items":{"type":"object","required":["id","job","appliedAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"job":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}},"appliedAt":{"type":"string"}}}}}},"example":{"code":0,"message":"成功","data":[{"id":41,"job":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"},"appliedAt":"2026-12-02T11:15:00"}]}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+  /api/seeker/applications/{id}:
+    post:
+      summary: "使用个人简历投递开放职位"
+      description: "S03，求职者"
+      security: [{"bearerAuth":[]}]
+      responses:
+        '201': {"description":"成功","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","required":["id","job","appliedAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"job":{"type":"object","required":["id","title","company","city","type","salaryMin","salaryMax","description","status","createdAt"],"properties":{"id":{"type":"integer","format":"int64","minimum":1},"title":{"type":"string","minLength":1,"maxLength":100},"company":{"type":"string","minLength":1,"maxLength":100},"city":{"type":"string","minLength":1,"maxLength":40},"type":{"type":"string","enum":["INTERNSHIP","FULL_TIME"]},"salaryMin":{"type":"integer","minimum":0,"maximum":1000000},"salaryMax":{"type":"integer","minimum":0,"maximum":1000000},"description":{"type":"string","minLength":1,"maxLength":5000},"status":{"type":"string","enum":["OPEN","CLOSED"]},"createdAt":{"type":"string"}}},"appliedAt":{"type":"string"}}}}},"example":{"code":0,"message":"成功","data":{"id":41,"job":{"id":12,"title":"Java 实习生","company":"青禾科技","city":"杭州","type":"INTERNSHIP","salaryMin":4000,"salaryMax":6500,"description":"参与校园产品的后端开发与测试。","status":"OPEN","createdAt":"2026-12-02T10:00:00"},"appliedAt":"2026-12-02T11:15:00"}}}}}
+        '400': {"description":"请求参数有误","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":400,"message":"请求参数有误","data":null}}}}
+        '401': {"description":"登录凭据无效","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":401,"message":"登录凭据无效","data":null}}}}
+        '403': {"description":"无权执行此操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":403,"message":"无权执行此操作","data":null}}}}
+        '404': {"description":"资源不存在","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":404,"message":"资源不存在","data":null}}}}
+        '409': {"description":"记录冲突或当前状态不允许操作","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":409,"message":"记录冲突或当前状态不允许操作","data":null}}}}
+        '500': {"description":"服务暂时不可用","content":{"application/json":{"schema":{"type":"object","required":["code","message","data"],"properties":{"code":{"type":"integer"},"message":{"type":"string"},"data":{"type":"object","nullable":true}}},"example":{"code":500,"message":"服务暂时不可用","data":null}}}}
+      parameters: [{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1},"example":12}]
+  /uploads/{filename}:
+    get:
+      summary: "读取头像文件"
+      description: "S01，上传接口返回的头像地址可访问图片内容。"
+      security: []
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: {type: string}
+          example: "2ca4b5f0-38bd-44d7-b60b-fc3c9b468095.png"
+      responses:
+        '200':
+          description: "图片内容"
+          content:
+            image/png: {schema: {type: string, format: binary}, example: "avatar.png"}
+            image/jpeg: {schema: {type: string, format: binary}, example: "avatar.jpg"}
+            image/gif: {schema: {type: string, format: binary}, example: "avatar.gif"}
+        '404':
+          description: "头像不存在"
+          content:
+            application/json:
+              schema: {type: object}
+              example: {code: 404, message: "头像不存在", data: null}
+        '500':
+          description: "服务异常"
+          content:
+            application/json:
+              schema: {type: object}
+              example: {code: 500, message: "服务暂时不可用", data: null}
+components: {"securitySchemes":{"bearerAuth":{"type":"http","scheme":"bearer","bearerFormat":"JWT"}}}
